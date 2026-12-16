@@ -166,17 +166,17 @@ const fr=s=>s?pd(s).toLocaleDateString('fr-FR'):'—';
 const eur=n=>Number(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const uid=()=>Math.random().toString(36).slice(2,9);
 const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const ini=n=>n.split(/[ -]/).map(x=>x[0]).join('').slice(0,2);
 
 const TEAM=[
- {id:'u1',nom:'Claire Martin',role:'Associée, conseillère'},
- {id:'u2',nom:'Julien Roux',role:'Conseiller'},
- {id:'u3',nom:'Inès Benali',role:'Conseillère'},
- {id:'u4',nom:'Thomas Leroy',role:'Conseiller'},
- {id:'u5',nom:'Sophie Garnier',role:'Responsable conformité'},
- {id:'u6',nom:'Hugo Petit',role:'Assistant administratif'},
- {id:'u7',nom:'Léa Fontaine',role:'Assistante administrative'},
- {id:'u8',nom:'Marc Durand',role:'Gérant'}];
+ {id:'u1',nom:'Mathilde Reverberi',role:'Conseil patrimonial'},
+ {id:'u2',nom:'Jean-François Fliti',role:'Conseil patrimonial'},
+ {id:'u3',nom:'Alexandra Letang',role:'Conseil patrimonial'},
+ {id:'u4',nom:'Artur DDDD',role:'Conseil patrimonial'},
+ {id:'u5',nom:'Corine Prince-Labille',role:'Conformité'},
+ {id:'u6',nom:'Celine Verderaine',role:'Conformité'},
+ {id:'u7',nom:'Lea Mathon',role:'Conformité'},
+ {id:'u8',nom:'Samuel Uzan',role:'Alternance'}];
 const CONS=TEAM.slice(0,4);
 const uname=id=>TEAM.find(u=>u.id===id)?.nom||'—';
 
@@ -316,11 +316,11 @@ function seed(){
  const t=Date.now();
  return {clients:c,params:JSON.parse(JSON.stringify(PARAMS)),me:null,ui:{mine:false,ch:'general'},
   msgs:[
-   {id:uid(),ch:'general',u:'u8',t:t-864e5*2,x:'Réunion d\'équipe jeudi 9h : point sur les dossiers en retard de conformité.'},
+   {id:uid(),ch:'general',u:'u1',t:t-864e5*2,x:'Réunion d\'équipe jeudi 9h : point sur les dossiers en retard de conformité.'},
    {id:uid(),ch:'conformite',u:'u5',t:t-864e5,x:'Rappel : toute nouvelle souscription doit avoir sa déclaration d\'adéquation signée AVANT l\'envoi du bulletin.'},
    {id:uid(),ch:'conformite',u:'u4',t:t-36e5*5,x:'Noté. Je régularise le dossier Gauthier cette semaine.'},
    {id:uid(),ch:'client:c3',u:'u3',t:t-36e5*20,x:'Client PPE : j\'attends l\'acte de vente pour justifier l\'origine des fonds.'},
-   {id:uid(),ch:'client:c3',u:'u5',t:t-36e5*18,x:'OK. Pas de souscription tant que le justificatif n\'est pas au dossier, et validation par moi avant.'}],
+   {id:uid(),ch:'client:c3',u:'u6',t:t-36e5*18,x:'OK. Pas de souscription tant que le justificatif n\'est pas au dossier, et validation par moi avant.'}],
   log:[{t:t-864e5,u:'u5',x:'Revue mensuelle des dossiers lancée'},{t:t-36e5*6,u:'u2',x:'Dossier Robert Camille : DER remis'}]};
 }
 

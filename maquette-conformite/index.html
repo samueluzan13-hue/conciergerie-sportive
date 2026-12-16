@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace conformité cabinet</title>
+<meta name="claude:search" content="Maquette d'un espace interne de conformité pour un cabinet de gestion de patrimoine, remplie de clients fictifs. On y suit les pièces réglementaires de chaque dossier, les alertes (pièce d'identité expirée, KYC à actualiser, déclaration d'adéquation manquante), on génère des documents pré-remplis et on échange dans une messagerie d'équipe. Interface claire blanche avec accents rouge carmin et bleu de Prusse, façon tableau de bord de suivi de dossiers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#5b6270,#9aa2b1);
+--line:light-dark(#e2e5ea,#262c36);--soft:light-dark(#f4f6f9,#171b23);
+--red:light-dark(#c1121f,#ff6b74);--redbg:light-dark(#fbe7e8,#3a1519);
+--blue:light-dark(#0b4f8a,#7fb2e6);--bluebg:light-dark(#e3eef8,#132539);
+--amb:light-dark(#8a5a00,#f0c060);--ambbg:light-dark(#fbf0d9,#33280f);
+--ok:light-dark(#1d6b45,#6fd09c);--okbg:light-dark(#e2f3ea,#12301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:24px}h3{font-size:18px}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.p{color:#0f1217}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.p{color:#0f1217}}
+button.d{color:var(--red);border-color:var(--red)}
+button.s{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px}
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
+:root[data-theme=dark] header{background:#0b2c4d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header{background:#0b2c4d}}
+.bar{display:flex;align-items:center;gap:16px;max-width:1240px;margin:auto;padding:10px max(16px,3vw)}
+.brand{font-weight:700;font-size:18px;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;opacity:.85;font-size:15px}
+nav a.on{background:rgba(255,255,255,.16);opacity:1}
+#who{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);white-space:nowrap;font-size:14px}
+@media(max-width:760px){.bar{flex-wrap:wrap}nav{order:3;flex-basis:100%}}
+main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 64px}
+.note{font-size:14px;color:var(--mute)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.box{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}
+.panel{background:var(--soft);border-radius:12px;padding:20px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.fig{padding:14px 16px;border-radius:10px;background:var(--soft)}
+.fig b{display:block;font-size:36px;line-height:1.05}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.r b{color:var(--red)}.fig.a b{color:var(--amb)}.fig.o b{color:var(--ok)}.fig.b b{color:var(--blue)}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.hb .t{height:22px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--red)}
+.hb .t i.a{background:var(--amb)}.hb .t i.o{background:var(--ok)}.hb .t i.b{background:var(--blue)}
+.hb em{font-style:normal;text-align:right;font-weight:600}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.c-r{background:var(--redbg);color:var(--red)}.c-a{background:var(--ambbg);color:var(--amb)}
+.c-o{background:var(--okbg);color:var(--ok)}.c-b{background:var(--bluebg);color:var(--blue)}.c-m{background:var(--soft);color:var(--mute)}
+.tasks{list-style:none;padding:0;margin:0}
+.tasks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tasks .dot{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tasks .dot.a{background:var(--amb)}.tasks .dot.b{background:var(--blue)}
+.tasks small{display:block;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--soft)}
+.meter{display:flex;align-items:center;gap:8px}
+.meter .t{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:50px}
+.meter i{display:block;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>*{flex:0 1 auto}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:16px 0}
+@media(max-width:600px){.tools{grid-template-columns:1fr}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.fields .w{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 18px}
+legend{font-weight:600;padding:0 6px;font-size:18px}
+.q{margin:0 0 14px}.q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
+.opts input{width:18px;min-height:18px;height:18px;margin:0}
+.opts label:has(input:checked){border-color:var(--blue);background:var(--bluebg)}
+.sum{position:sticky;top:90px}
+.chat{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;height:min(70vh,640px);overflow:hidden}
+@media(max-width:700px){.chat{grid-template-columns:1fr;height:auto}.chans{max-height:200px}}
+.chans{border-right:1px solid var(--line);overflow:auto;background:var(--soft)}
+.chans button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line)}
+.chans button.on{background:var(--bluebg);color:var(--blue);font-weight:600}
+.msgs{display:flex;flex-direction:column;min-height:300px}
+.list{flex:1;overflow:auto;padding:16px}
+.m{margin:0 0 14px}.m b{font-size:15px}.m time{font-size:13px;color:var(--mute);margin-left:6px}.m p{margin:2px 0 0;white-space:pre-wrap}
+.m.me{padding-left:12px;border-left:3px solid var(--blue)}
+.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,15,25,.5)}
+.dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.db{padding:20px;overflow:auto;max-height:calc(90vh - 150px)}
+.df{padding:14px 20px;border-top:1px solid var(--line)}
+#doctext{min-height:360px;font-family:Georgia,serif;font-size:15px}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--blue)}
+.login .box{max-width:640px;width:100%}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:16px}
+.team button{text-align:left;padding:12px;height:auto}
+.team small{display:block;color:var(--mute);font-size:13px}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--bluebg);color:var(--blue);font-size:13px;font-weight:700;margin-right:8px;vertical-align:middle}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:50;font-size:15px}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+#printzone{display:none}
+@media print{body>*:not(#printzone){display:none!important}#printzone{display:block;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;color:#000}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="login" class="login hide">
+  <div class="box">
+    <h1>Espace conformité</h1>
+    <p>Choisissez votre profil pour entrer. Dans cette maquette il n'y a pas de mot de passe ; la vraie version aura un compte par personne avec double authentification.</p>
+    <div class="team" id="team"></div>
+  </div>
+</div>
+<div id="app" class="hide">
+  <header><div class="bar">
+    <div class="brand" id="brand">Conformité</div>
+    <nav id="nav">
+      <a href="#tableau">Tableau de bord</a>
+      <a href="#clients">Clients</a>
+      <a href="#nouveau">Nouveau client</a>
+      <a href="#messagerie">Messagerie</a>
+      <a href="#journal">Journal</a>
+      <a href="#parametres">Paramètres</a>
+    </nav>
+    <button id="who" type="button"></button>
+  </div></header>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"><div class="dh"><h3 id="dt"></h3><button class="s" data-act="close" type="button">Fermer</button></div><div class="db" id="dbody"></div><div class="df row" id="dfoot"></div></dialog>
+<div id="printzone"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const pd=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const off=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const offM=m=>{const d=new Date();d.setMonth(d.getMonth()+m);return ymd(d)};
+const addM=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return ymd(d)};
+const days=s=>Math.round((pd(s)-pd(today()))/864e5);
+const fr=s=>s?pd(s).toLocaleDateString('fr-FR'):'—';
+const eur=n=>Number(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const hm=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+
+const TEAM=[
+ {id:'u1',nom:'Claire Martin',role:'Associée, conseillère'},
+ {id:'u2',nom:'Julien Roux',role:'Conseiller'},
+ {id:'u3',nom:'Inès Benali',role:'Conseillère'},
+ {id:'u4',nom:'Thomas Leroy',role:'Conseiller'},
+ {id:'u5',nom:'Sophie Garnier',role:'Responsable conformité'},
+ {id:'u6',nom:'Hugo Petit',role:'Assistant administratif'},
+ {id:'u7',nom:'Léa Fontaine',role:'Assistante administrative'},
+ {id:'u8',nom:'Marc Durand',role:'Gérant'}];
+const CONS=TEAM.slice(0,4);
+const uname=id=>TEAM.find(u=>u.id===id)?.nom||'—';
+
+const QS=[
+ {q:'Horizon de placement',o:['Moins de 2 ans','2 à 5 ans','5 à 8 ans','Plus de 8 ans']},
+ {q:'Connaissance des marchés financiers',o:['Aucune','Notions de base','Bonne','Experte']},
+ {q:'Expérience (produits déjà détenus)',o:['Livrets uniquement','Fonds euros, assurance-vie','OPC actions, PEA','Produits complexes']},
+ {q:'Si le placement baisse de 20 % en 6 mois',o:['Je vends tout','Je vends une partie',"J'attends","J'investis davantage"]},
+ {q:'Perte maximale supportable',o:['Aucune perte',"Jusqu'à 5 %","Jusqu'à 15 %",'Plus de 15 %']},
+ {q:'Objectif principal',o:['Préserver le capital','Revenus réguliers','Valoriser à moyen terme','Croissance forte à long terme']}];
+
+const DOCS=[
+ {k:'der',l:"Document d'entrée en relation (DER)",gen:'der'},
+ {k:'lm',l:'Lettre de mission',gen:'lm'},
+ {k:'recueil',l:"Recueil d'informations (KYC)"},
+ {k:'profil',l:'Questionnaire profil investisseur'},
+ {k:'esg',l:'Préférences de durabilité'},
+ {k:'cni',l:"Pièce d'identité"},
+ {k:'domicile',l:'Justificatif de domicile'},
+ {k:'fonds',l:'Justificatif origine des fonds',cond:c=>Number(c.montant)>=P().seuilFonds||lcb(c).niv==='Élevé'},
+ {k:'adequation',l:"Déclaration d'adéquation",gen:'adequation',cond:c=>c.ops.length>0}];
+
+const TPL={
+der:`DOCUMENT D'ENTRÉE EN RELATION
+
+{{cabinet}}
+{{adresseCabinet}}
+Immatriculé à l'ORIAS sous le n° {{orias}} (vérifiable sur www.orias.fr)
+Conseiller en investissements financiers, adhérent de {{association}}, association agréée par l'AMF.
+
+Remis à : {{client}}
+Le : {{date}}
+Par : {{conseiller}}
+
+1. Statuts et activités
+[Décrire ici vos statuts : CIF, courtier en assurance, IOBSP, carte T, etc.]
+
+2. Partenaires et liens capitalistiques
+[Lister vos principaux partenaires.]
+
+3. Mode de rémunération
+{{honoraires}}
+
+4. Réclamations
+Toute réclamation peut être adressée au cabinet. En cas de désaccord : médiateur {{mediateur}}.
+
+5. Assurance responsabilité civile professionnelle
+{{rcp}}
+
+Signature du client :`,
+lm:`LETTRE DE MISSION
+
+Entre {{cabinet}}, ORIAS n° {{orias}}, représenté par {{conseiller}},
+et {{client}}, demeurant {{adresseClient}}.
+
+Objet de la mission
+{{mission}}
+
+Situation et objectifs du client
+{{objectifs}}
+
+Profil investisseur retenu : {{profil}} (indicateur de risque indicatif {{sri}})
+Préférences de durabilité : {{esg}}
+
+Nature du conseil
+[Préciser : conseil indépendant ou non indépendant, fréquence du suivi.]
+
+Rémunération
+{{honoraires}}
+
+Fait le {{date}}, en deux exemplaires.
+
+Le client                                  Le conseiller`,
+adequation:`DÉCLARATION D'ADÉQUATION
+
+Client : {{client}}
+Date : {{date}}
+Conseiller : {{conseiller}}
+
+1. Rappel de la situation et des objectifs
+{{objectifs}}
+
+2. Profil investisseur
+Profil : {{profil}} (indicateur de risque indicatif {{sri}})
+Horizon : {{horizon}}
+
+3. Préférences de durabilité
+{{esg}}
+
+4. Recommandation
+Produit : {{produit}}
+Montant : {{montant}}
+
+5. Pourquoi cette recommandation vous correspond
+{{justification}}
+
+Signature du client :`,
+relance:`Objet : pièces à compléter pour votre dossier
+
+Bonjour {{civilite}} {{nom}},
+
+Afin de tenir votre dossier à jour, comme nous y oblige la réglementation, pourriez-vous nous transmettre les éléments suivants :
+
+{{piecesManquantes}}
+
+Vous pouvez nous les envoyer par retour de mail ou les déposer au cabinet.
+
+Merci d'avance, et bonne journée,
+
+{{conseiller}}
+{{cabinet}}`};
+const TNAME={der:"Document d'entrée en relation",lm:'Lettre de mission',adequation:"Déclaration d'adéquation",relance:'Relance des pièces manquantes'};
+const DOC_OF={der:'der',lm:'lm',adequation:'adequation'};
+
+const PARAMS={cabinet:'Cabinet Exemple Patrimoine',adresse:'12 rue de l\'Exemple, 75000 Paris',orias:'00 000 000',association:'[votre association CIF]',
+ mediateur:'[nom et coordonnées du médiateur]',rcp:'[assureur et n° de contrat RCP]',
+ honoraires:'[Honoraires de conseil et/ou rétrocessions : préciser les montants ou taux.]',
+ mission:"Conseil en gestion de patrimoine : analyse de la situation, préconisations d'investissement et suivi annuel.",
+ kycStd:24,kycEleve:12,cniJours:60,seuilFonds:150000,tpl:{...TPL}};
+
+const DALL=b=>({der:b,lm:b,recueil:b,profil:b,esg:b,cni:b,domicile:b});
+const mk=o=>({civ:'M.',situation:'Marié(e)',enfants:0,ppe:false,paysRisque:false,profRisque:false,origine:'Épargne salariale et revenus',esgPref:'Non',taxo:0,sfdr:0,pai:'Non',ops:[],rapport:'',adresse:'',tel:'06 00 00 00 00',...o,docs:{...o.docs}});
+function seed(){
+ const c=[
+  mk({id:'c1',prenom:'Antoine',nom:'Lefèvre',naissance:'1968-04-12',email:'a.lefevre@exemple.fr',adresse:'4 allée des Tilleuls, 69000 Lyon',profession:'Directeur commercial',revenus:120000,patrimoine:850000,objectifs:'Préparer la retraite, transmettre aux enfants.',conseiller:'u1',cniExp:offM(48),rep:[3,2,2,2,2,2],montant:80000,esgPref:'Oui',taxo:5,sfdr:20,pai:'Oui',docs:{...DALL(offM(-8)),adequation:off(-40)},ops:[{id:'o1',date:off(-45),produit:'Assurance-vie, gestion pilotée équilibrée',montant:80000,justif:"Horizon long cohérent avec l'objectif retraite ; allocation équilibrée conforme au profil."}],rapport:offM(-3)}),
+  mk({id:'c2',civ:'Mme',prenom:'Nathalie',nom:'Moreau',naissance:'1975-09-03',email:'n.moreau@exemple.fr',adresse:'18 rue Pasteur, 33000 Bordeaux',profession:'Pharmacienne',revenus:95000,patrimoine:620000,objectifs:'Optimiser la fiscalité, diversifier.',conseiller:'u2',cniExp:off(-20),rep:[2,1,1,1,1,2],montant:50000,docs:DALL(offM(-14)),rapport:''}),
+  mk({id:'c3',prenom:'Karim',nom:'Haddad',naissance:'1961-01-22',email:'k.haddad@exemple.fr',adresse:'7 bd Gambetta, 06000 Nice',profession:'Ancien élu local, consultant',revenus:140000,patrimoine:2100000,objectifs:'Réinvestir le produit de cession d\'un bien immobilier.',conseiller:'u3',cniExp:offM(30),rep:[2,2,2,2,2,2],montant:400000,ppe:true,origine:'Cession immobilière',docs:DALL(offM(-2))}),
+  mk({id:'c4',civ:'Mme',prenom:'Élodie',nom:'Chevalier',naissance:'1982-06-30',email:'e.chevalier@exemple.fr',adresse:'2 place du Marché, 44000 Nantes',profession:'Architecte',revenus:70000,patrimoine:310000,objectifs:'Constituer une épargne de précaution et investir à long terme.',conseiller:'u1',cniExp:offM(60),rep:[3,1,1,2,2,2],montant:30000,docs:{...DALL(offM(-26)),adequation:offM(-25)},ops:[{id:'o2',date:offM(-25),produit:'PER individuel, gestion libre',montant:30000,justif:'Déduction fiscale adaptée à la tranche marginale ; horizon retraite.'}],rapport:offM(-10)}),
+  mk({id:'c5',prenom:'Pierre',nom:'Gauthier',naissance:'1957-11-08',email:'p.gauthier@exemple.fr',adresse:'31 rue Nationale, 59000 Lille',profession:'Retraité, ancien cadre',revenus:48000,patrimoine:980000,objectifs:'Revenus complémentaires, transmission.',conseiller:'u4',cniExp:offM(20),rep:[1,1,1,1,1,1],montant:120000,docs:{...DALL(offM(-6)),adequation:off(-200)},ops:[{id:'o3',date:off(-200),produit:'Assurance-vie, fonds euros',montant:60000,justif:'Profil prudent, besoin de sécurité.'},{id:'o4',date:off(-10),produit:'SCPI de rendement',montant:60000,justif:''}],rapport:offM(-6)}),
+  mk({id:'c6',civ:'Mme',prenom:'Camille',nom:'Robert',naissance:'1990-02-17',email:'c.robert@exemple.fr',adresse:'9 rue des Lilas, 31000 Toulouse',profession:'Ingénieure',revenus:58000,patrimoine:90000,objectifs:'Premier investissement, achat résidence principale à 5 ans.',conseiller:'u2',cniExp:offM(70),rep:[],montant:20000,situation:'Célibataire',docs:{der:off(-6),cni:off(-6)}}),
+  mk({id:'c7',prenom:'Olivier',nom:'Bernard',naissance:'1972-07-14',email:'o.bernard@exemple.fr',adresse:'5 quai Saint-Pierre, 67000 Strasbourg',profession:"Chef d'entreprise",revenus:160000,patrimoine:1400000,objectifs:'Préparer la cession de son entreprise.',conseiller:'u3',cniExp:offM(40),rep:[3,3,2,3,3,3],montant:100000,docs:{...DALL(offM(-15)),adequation:offM(-15),fonds:offM(-15)},ops:[{id:'o5',date:offM(-15),produit:'Contrat de capitalisation, allocation dynamique',montant:200000,justif:'Profil offensif, horizon long.'}],rapport:offM(-14)}),
+  mk({id:'c8',civ:'Mme',prenom:'Isabelle',nom:'Fournier',naissance:'1966-12-01',email:'i.fournier@exemple.fr',adresse:'14 avenue Foch, 13000 Marseille',profession:'Médecin',revenus:130000,patrimoine:760000,objectifs:'Réduire la fiscalité, préparer la retraite.',conseiller:'u4',cniExp:off(35),rep:[2,2,2,2,2,1],montant:40000,esgPref:'Oui',taxo:0,sfdr:10,pai:'Non',docs:DALL(offM(-5))}),
+  mk({id:'c9',prenom:'Lucas',nom:'Girard',naissance:'1985-03-25',email:'l.girard@exemple.fr',adresse:'22 rue Victor Hugo, 35000 Rennes',profession:'Développeur',revenus:65000,patrimoine:180000,objectifs:'Investir à long terme pour ses enfants.',conseiller:'u1',cniExp:offM(80),rep:[3,2,2,2,2,3],montant:25000,docs:{...DALL(offM(-4)),adequation:offM(-4)},ops:[{id:'o6',date:offM(-4),produit:'PEA, ETF monde',montant:25000,justif:'Horizon long, profil dynamique, frais réduits.'}],rapport:offM(-4)}),
+  mk({id:'c10',civ:'Mme',prenom:'Manon',nom:'Lambert',naissance:'1979-10-10',email:'m.lambert@exemple.fr',adresse:'3 rue Haute, 21000 Dijon',profession:'Cadre dans une société étrangère',revenus:110000,patrimoine:540000,objectifs:'Rapatrier et placer une épargne détenue à l\'étranger.',conseiller:'u2',cniExp:offM(36),rep:[2,2,1,2,1,2],montant:200000,paysRisque:true,origine:"Épargne sur un compte à l'étranger",docs:{...DALL(offM(-3)),fonds:offM(-3)}}),
+  mk({id:'c11',prenom:'Bernard',nom:'Mercier',naissance:'1950-05-05',email:'b.mercier@exemple.fr',adresse:'11 rue du Port, 17000 La Rochelle',profession:'Retraité',revenus:38000,patrimoine:450000,objectifs:'Transmission aux petits-enfants.',conseiller:'u3',cniExp:offM(55),rep:[1,1,1,0,1,0],montant:30000,docs:{...DALL(offM(-9)),adequation:offM(-9)},ops:[{id:'o7',date:offM(-9),produit:'Assurance-vie, fonds euros',montant:30000,justif:'Capital garanti, cadre fiscal de transmission.'}],rapport:offM(-2)}),
+  mk({id:'c12',civ:'Mme',prenom:'Chloé',nom:'Bonnet',naissance:'1988-08-19',email:'c.bonnet@exemple.fr',adresse:'6 rue Neuve, 34000 Montpellier',profession:'Avocate',revenus:85000,patrimoine:260000,objectifs:'Diversifier son épargne.',conseiller:'u4',cniExp:offM(24),rep:[2,2,1,2,2,2],montant:35000,docs:{...DALL(offM(-23)),esg:''}})];
+ const t=Date.now();
+ return {clients:c,params:JSON.parse(JSON.stringify(PARAMS)),me:null,ui:{mine:false,ch:'general'},
+  msgs:[
+   {id:uid(),ch:'general',u:'u8',t:t-864e5*2,x:'Réunion d\'équipe jeudi 9h : point sur les dossiers en retard de conformité.'},
+   {id:uid(),ch:'conformite',u:'u5',t:t-864e5,x:'Rappel : toute nouvelle souscription doit avoir sa déclaration d\'adéquation signée AVANT l\'envoi du bulletin.'},
+   {id:uid(),ch:'conformite',u:'u4',t:t-36e5*5,x:'Noté. Je régularise le dossier Gauthier cette semaine.'},
+   {id:uid(),ch:'client:c3',u:'u3',t:t-36e5*20,x:'Client PPE : j\'attends l\'acte de vente pour justifier l\'origine des fonds.'},
+   {id:uid(),ch:'client:c3',u:'u5',t:t-36e5*18,x:'OK. Pas de souscription tant que le justificatif n\'est pas au dossier, et validation par moi avant.'}],
+  log:[{t:t-864e5,u:'u5',x:'Revue mensuelle des dossiers lancée'},{t:t-36e5*6,u:'u2',x:'Dossier Robert Camille : DER remis'}]};
+}
+
+const KEY='conformite-maquette-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.clients)S=seed();
+const P=()=>S.params;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const log=x=>{S.log.push({t:Date.now(),u:S.me,x});save()};
+const toast=x=>{const d=document.createElement('div');d.className='toast';d.textContent=x;document.body.append(d);setTimeout(()=>d.remove(),2400)};
+const cname=c=>`${c.prenom} ${c.nom}`;
+const getC=id=>S.clients.find(c=>c.id===id);
+
+function profil(c){
+ if(!c.rep||c.rep.length<QS.length||c.rep.some(v=>v==null||v<0))return{label:'Non évalué',sri:'—',k:'m'};
+ const s=c.rep.reduce((a,b)=>a+Number(b),0);
+ if(s<=4)return{label:'Prudent',sri:'1 à 2',k:'b',s};
+ if(s<=9)return{label:'Équilibré',sri:'3',k:'b',s};
+ if(s<=14)return{label:'Dynamique',sri:'4 à 5',k:'b',s};
+ return{label:'Offensif',sri:'6 à 7',k:'b',s};
+}
+function lcb(c){
+ let s=0;const r=[];
+ if(c.ppe){s+=3;r.push('personne politiquement exposée')}
+ if(c.paysRisque){s+=3;r.push('lien avec un pays à risque')}
+ if(c.profRisque){s+=2;r.push('activité à risque')}
+ if(Number(c.montant)>=P().seuilFonds){s+=1;r.push('montant élevé')}
+ const niv=s>=3?'Élevé':s>=1?'Moyen':'Faible';
+ return{s,niv,r,k:niv==='Élevé'?'r':niv==='Moyen'?'a':'o'};
+}
+function issues(c){
+ const r=[],L=lcb(c);
+ for(const d of DOCS){if(d.cond&&!d.cond(c))continue;if(!c.docs[d.k])r.push({cat:'Pièces manquantes',lvl:2,x:`${d.l} manquant(e)`,doc:d.k})}
+ if(c.cniExp){const j=days(c.cniExp);
+  if(j<0)r.push({cat:"Pièce d'identité",lvl:2,x:`Pièce d'identité expirée depuis le ${fr(c.cniExp)}`});
+  else if(j<=P().cniJours)r.push({cat:"Pièce d'identité",lvl:1,x:`Pièce d'identité valable jusqu'au ${fr(c.cniExp)} (${j} j)`});}
+ if(c.docs.recueil){const per=L.niv==='Élevé'?P().kycEleve:P().kycStd,lim=addM(c.docs.recueil,per),j=days(lim);
+  if(j<0)r.push({cat:'KYC à actualiser',lvl:2,x:`Recueil d'informations à actualiser depuis le ${fr(lim)} (tous les ${per} mois)`});
+  else if(j<=60)r.push({cat:'KYC à actualiser',lvl:1,x:`Recueil d'informations à actualiser avant le ${fr(lim)}`});}
+ if(c.ops.length&&c.docs.adequation){const last=c.ops.map(o=>o.date).sort().at(-1);
+  if(c.docs.adequation<last)r.push({cat:'Adéquation',lvl:2,x:`Opération du ${fr(last)} sans déclaration d'adéquation postérieure`,doc:'adequation'});}
+ if(c.ops.length){if(!c.rapport)r.push({cat:'Rapport annuel',lvl:1,x:'Aucun rapport annuel envoyé'});
+  else if(days(addM(c.rapport,12))<0)r.push({cat:'Rapport annuel',lvl:1,x:`Rapport annuel en retard (dernier envoi le ${fr(c.rapport)})`});}
+ if(L.niv==='Élevé')r.push({cat:'Vigilance LCB-FT',lvl:0,x:`Vigilance renforcée : ${L.r.join(', ')}`});
+ return r;
+}
+function score(c){
+ const n=DOCS.filter(d=>!d.cond||d.cond(c)).length+2+(c.ops.length?2:0);
+ const bad=issues(c).filter(i=>i.lvl>0).length;
+ return Math.max(0,Math.round(100*(n-bad)/n));
+}
+function statut(c){const is=issues(c);return is.some(i=>i.lvl===2)?'Bloquant':is.some(i=>i.lvl===1)?'À surveiller':'À jour'}
+const SK={'Bloquant':'r','À surveiller':'a','À jour':'o'};
+const meter=v=>`<div class="meter"><div class="t"><i style="width:${v}%;background:var(--${v>=90?'ok':v>=60?'amb':'red'})"></i></div><span>${v} %</span></div>`;
+function esgTxt(c){
+ if(c.esgPref==='Oui')return`Le client souhaite intégrer des critères de durabilité : part minimale alignée sur la taxonomie européenne ${c.taxo||0} %, part minimale d'investissements durables au sens SFDR ${c.sfdr||0} %, prise en compte des principales incidences négatives : ${c.pai}.`;
+ if(c.esgPref==='Non')return"Le client n'exprime pas de préférence en matière de durabilité.";
+ return'Préférences non recueillies.';
+}
+function ctx(c){
+ const p=P(),pr=profil(c),op=[...c.ops].sort((a,b)=>a.date<b.date?-1:1).at(-1)||{};
+ const miss=issues(c).filter(i=>i.doc&&!c.docs[i.doc]).map(i=>'- '+DOCS.find(d=>d.k===i.doc).l);
+ if(c.cniExp&&days(c.cniExp)<=p.cniJours&&!miss.some(m=>m.includes('identité')))miss.push("- Pièce d'identité en cours de validité");
+ return{cabinet:p.cabinet,adresseCabinet:p.adresse,orias:p.orias,association:p.association,mediateur:p.mediateur,rcp:p.rcp,honoraires:p.honoraires,mission:p.mission,
+  date:fr(today()),client:`${c.civ} ${c.prenom} ${c.nom}`,civilite:c.civ,nom:c.nom,adresseClient:c.adresse||'—',conseiller:uname(c.conseiller),
+  profil:pr.label,sri:pr.sri,horizon:QS[0].o[c.rep?.[0]]??'—',esg:esgTxt(c),objectifs:c.objectifs||'—',
+  produit:op.produit||'—',montant:op.montant?eur(op.montant):'—',justification:op.justif||'[À compléter]',piecesManquantes:miss.join('\n')||'(aucune pièce manquante)'};
+}
+const fill=(t,x)=>t.replace(/\{\{(\w+)\}\}/g,(m,k)=>x[k]??m);
+
+/* ---------- vues ---------- */
+const main=$('#main');
+function vTableau(){
+ const cs=S.ui.mine?S.clients.filter(c=>c.conseiller===S.me):S.clients;
+ const st=cs.map(c=>({c,is:issues(c),s:statut(c)}));
+ const n={b:st.filter(x=>x.s==='Bloquant').length,a:st.filter(x=>x.s==='À surveiller').length,o:st.filter(x=>x.s==='À jour').length,r:st.filter(x=>lcb(x.c).niv==='Élevé').length};
+ const cats=["Pièces manquantes","Pièce d'identité","KYC à actualiser","Adéquation","Rapport annuel","Vigilance LCB-FT"];
+ const cc=cats.map(k=>({k,v:st.filter(x=>x.is.some(i=>i.cat===k)).length}));
+ const mx=Math.max(1,...cc.map(x=>x.v));
+ const tasks=st.flatMap(x=>x.is.map(i=>({...i,c:x.c}))).sort((a,b)=>b.lvl-a.lvl||a.c.nom.localeCompare(b.c.nom));
+ const act=n.b+n.a;
+ main.innerHTML=`
+ <div class="row" style="justify-content:space-between"><p class="note" style="margin:0">Données fictives de démonstration</p>
+  <div class="row"><button class="s ${S.ui.mine?'':'p'}" data-act="mine" data-v="0">Tout le cabinet</button><button class="s ${S.ui.mine?'p':''}" data-act="mine" data-v="1">Mes dossiers</button></div></div>
+ <div class="grid g2" style="margin-top:14px;align-items:start">
+  <div><h1>${act} dossier${act>1?'s':''} sur ${cs.length} demande${act>1?'nt':''} une action</h1>
+   <p class="note">Contrôle automatique des pièces, des dates de validité et des délais de mise à jour, selon les règles définies dans Paramètres.</p>
+   <div class="figs"><div class="fig r"><b>${n.b}</b><span>bloquants</span></div><div class="fig a"><b>${n.a}</b><span>à surveiller</span></div><div class="fig o"><b>${n.o}</b><span>à jour</span></div><div class="fig b"><b>${n.r}</b><span>en vigilance renforcée</span></div></div></div>
+  <div class="panel"><h3>Dossiers concernés, par type de problème</h3>
+   ${cc.map(x=>`<div class="hb"><span>${x.k}</span><div class="t"><i class="${x.k.startsWith('Vigilance')?'b':x.k==='Rapport annuel'?'a':''}" style="width:${x.v/mx*100}%"></i></div><em>${x.v}</em></div>`).join('')}</div>
+ </div>
+ <div class="grid g2" style="margin-top:28px;align-items:start">
+  <div class="box"><h2>Priorités</h2>
+   <ul class="tasks">${tasks.slice(0,14).map(t=>`<li><span class="dot ${t.lvl===2?'':t.lvl===1?'a':'b'}"></span><div><a href="#client-${t.c.id}">${esc(cname(t.c))}</a><small>${esc(t.x)}</small></div>${t.doc&&TPL[t.doc]?`<button class="s" data-act="gen" data-id="${t.c.id}" data-t="${t.doc}">Générer</button>`:`<button class="s" data-act="gen" data-id="${t.c.id}" data-t="relance">Relancer</button>`}</li>`).join('')||'<li>Rien à traiter, tout est à jour.</li>'}</ul>
+   ${tasks.length>14?`<p class="note">Et ${tasks.length-14} autres points : voir la liste des clients.</p>`:''}</div>
+  <div class="box"><h2>Dossiers à jour, par conseiller</h2>
+   ${CONS.map(u=>{const m=S.clients.filter(c=>c.conseiller===u.id),ok=m.filter(c=>statut(c)==='À jour').length,p=m.length?Math.round(ok/m.length*100):0;
+    return`<div class="hb"><span>${esc(u.nom)}</span><div class="t"><i class="o" style="width:${p}%"></i></div><em>${ok}/${m.length}</em></div>`}).join('')}
+   <h3 style="margin-top:24px">Échéances des 90 prochains jours</h3>
+   <ul class="tasks">${upcoming().map(e=>`<li><span class="dot b"></span><div><a href="#client-${e.c.id}">${esc(cname(e.c))}</a><small>${esc(e.x)}</small></div><span class="chip c-m">${fr(e.d)}</span></li>`).join('')||'<li>Aucune échéance.</li>'}</ul></div>
+ </div>`;
+}
+function upcoming(){
+ const out=[];
+ for(const c of S.clients){
+  if(c.cniExp&&days(c.cniExp)>=0&&days(c.cniExp)<=90)out.push({c,d:c.cniExp,x:"Fin de validité de la pièce d'identité"});
+  if(c.docs.recueil){const per=lcb(c).niv==='Élevé'?P().kycEleve:P().kycStd,d=addM(c.docs.recueil,per);if(days(d)>=0&&days(d)<=90)out.push({c,d,x:"Actualisation du recueil d'informations"})}
+  if(c.rapport){const d=addM(c.rapport,12);if(days(d)>=0&&days(d)<=90)out.push({c,d,x:'Envoi du rapport annuel'})}}
+ return out.sort((a,b)=>a.d<b.d?-1:1).slice(0,8);
+}
+function vClients(){
+ const f=S.ui.f||{q:'',cons:'',st:''};
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Clients</h1><a href="#nouveau"><button class="p" type="button">Nouveau client</button></a></div>
+ <div class="tools"><input id="fq" placeholder="Rechercher un nom, une ville, un produit…" value="${esc(f.q)}">
+  <select id="fc"><option value="">Tous les conseillers</option>${CONS.map(u=>`<option value="${u.id}" ${f.cons===u.id?'selected':''}>${esc(u.nom)}</option>`).join('')}</select>
+  <select id="fs"><option value="">Tous les statuts</option>${['Bloquant','À surveiller','À jour'].map(s=>`<option ${f.st===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div id="ctab"></div><p class="note">Données fictives de démonstration.</p>`;
+ const draw=()=>{
+  const q=f.q.toLowerCase();
+  const rows=S.clients.filter(c=>(!f.cons||c.conseiller===f.cons)&&(!f.st||statut(c)===f.st)&&(!q||JSON.stringify([c.prenom,c.nom,c.adresse,c.profession,c.ops.map(o=>o.produit)]).toLowerCase().includes(q)))
+   .sort((a,b)=>score(a)-score(b));
+  $('#ctab').innerHTML=`<table class="stack"><thead><tr><th>Client</th><th>Conseiller</th><th>Profil</th><th>LCB-FT</th><th>Statut</th><th>Conformité</th></tr></thead><tbody>
+  ${rows.map(c=>{const p=profil(c),l=lcb(c),s=statut(c);return`<tr class="cl" data-act="open" data-id="${c.id}"><td><b>${esc(cname(c))}</b></td><td>${esc(uname(c.conseiller))}</td><td><span class="chip c-${p.k}">${p.label}</span></td><td><span class="chip c-${l.k}">${l.niv}</span></td><td><span class="chip c-${SK[s]}">${s}</span></td><td>${meter(score(c))}</td></tr>`}).join('')||'<tr><td colspan="6">Aucun client ne correspond.</td></tr>'}</tbody></table>`;
+ };
+ draw();
+ const upd=()=>{f.q=$('#fq').value;f.cons=$('#fc').value;f.st=$('#fs').value;S.ui.f=f;save();draw()};
+ $('#fq').oninput=upd;$('#fc').onchange=upd;$('#fs').onchange=upd;
+}
+function vClient(id){
+ const c=getC(id);if(!c){main.innerHTML='<p>Client introuvable. <a href="#clients">Retour à la liste</a></p>';return}
+ const is=issues(c),p=profil(c),l=lcb(c),s=statut(c);
+ const docs=DOCS.filter(d=>!d.cond||d.cond(c));
+ const thread=S.msgs.filter(m=>m.ch==='client:'+c.id).length;
+ main.innerHTML=`<p><a href="#clients">Clients</a></p>
+ <div class="row" style="justify-content:space-between;align-items:flex-start">
+  <div><h1>${esc(c.civ+' '+cname(c))}</h1>
+   <div class="row"><span class="chip c-${SK[s]}">${s}</span><span class="chip c-${p.k}">Profil ${p.label}</span><span class="chip c-${l.k}">LCB-FT ${l.niv}</span><span class="note">Suivi par ${esc(uname(c.conseiller))}</span></div></div>
+  <div class="row"><button data-act="edit" data-id="${c.id}">Modifier la fiche</button><button data-act="gen" data-id="${c.id}" data-t="relance">Relance client</button><button data-act="thread" data-id="${c.id}">Discussion${thread?` (${thread})`:''}</button></div></div>
+ <div class="grid g2" style="margin-top:22px;align-items:start">
+  <div class="box"><h2>À traiter</h2><div style="margin-bottom:10px">${meter(score(c))}</div>
+   <ul class="tasks">${is.map(i=>`<li><span class="dot ${i.lvl===2?'':i.lvl===1?'a':'b'}"></span><div>${esc(i.x)}<small>${esc(i.cat)}</small></div><span></span></li>`).join('')||'<li><span class="dot b" style="background:var(--ok)"></span><div>Dossier complet et à jour.</div><span></span></li>'}</ul></div>
+  <div class="panel"><h2>Situation</h2>
+   <p style="margin:0">${esc(c.profession||'—')} · né(e) le ${fr(c.naissance)} · ${esc(c.situation)}${c.enfants?`, ${c.enfants} enfant(s)`:''}<br>${esc(c.adresse||'')}<br>${esc(c.email||'')} · ${esc(c.tel||'')}</p>
+   <p>Revenus ${eur(c.revenus)} / an · Patrimoine ${eur(c.patrimoine)}<br>Montant envisagé ${eur(c.montant)} · Origine des fonds : ${esc(c.origine||'—')}</p>
+   <p style="margin:0"><b>Objectifs.</b> ${esc(c.objectifs||'—')}<br><b>Durabilité.</b> ${esc(esgTxt(c))}</p></div>
+ </div>
+ <div class="box" style="margin-top:22px"><h2>Pièces du dossier</h2><p class="note">Saisissez la date de signature ou de réception. Les pièces deviennent obligatoires selon la situation (opération réalisée, montant, vigilance).</p>
+  <table class="stack"><thead><tr><th>Pièce</th><th>Statut</th><th>Date</th><th>Action</th></tr></thead><tbody>
+  ${docs.map(d=>{const v=c.docs[d.k];let chip=v?'<span class="chip c-o">Reçu</span>':'<span class="chip c-r">Manquant</span>';
+   if(d.k==='cni'&&c.cniExp&&days(c.cniExp)<0)chip='<span class="chip c-r">Expirée</span>';
+   if(d.k==='adequation'&&is.some(i=>i.cat==='Adéquation'))chip='<span class="chip c-r">À refaire</span>';
+   return`<tr><td>${d.l}</td><td>${chip}</td><td><input type="date" data-act="docdate" data-id="${c.id}" data-k="${d.k}" value="${esc(v||'')}" aria-label="Date ${esc(d.l)}"></td>
+   <td>${d.gen?`<button class="s" data-act="gen" data-id="${c.id}" data-t="${d.gen}">Générer</button>`:v?'':`<button class="s" data-act="today" data-id="${c.id}" data-k="${d.k}">Reçu aujourd'hui</button>`}</td></tr>`}).join('')}
+  <tr><td>Rapport annuel (dernier envoi)</td><td>${c.ops.length?(c.rapport&&days(addM(c.rapport,12))>=0?'<span class="chip c-o">À jour</span>':'<span class="chip c-a">À envoyer</span>'):'<span class="chip c-m">Sans objet</span>'}</td><td><input type="date" data-act="rapport" data-id="${c.id}" value="${esc(c.rapport||'')}" aria-label="Date du rapport annuel"></td><td></td></tr>
+  </tbody></table></div>
+ <div class="box" style="margin-top:22px"><h2>Opérations</h2>
+  <table class="stack"><thead><tr><th>Date</th><th>Produit</th><th>Montant</th><th>Justification de l'adéquation</th></tr></thead><tbody>
+  ${[...c.ops].sort((a,b)=>a.date<b.date?1:-1).map(o=>`<tr><td>${fr(o.date)}</td><td>${esc(o.produit)}</td><td>${eur(o.montant)}</td><td>${esc(o.justif)||'<span class="chip c-r">À rédiger</span>'}</td></tr>`).join('')||'<tr><td colspan="4">Aucune opération.</td></tr>'}</tbody></table>
+  <h3 style="margin-top:18px">Ajouter une opération</h3>
+  <form id="opf" class="fields"><label>Date<input type="date" id="od" value="${today()}" required></label><label>Produit<input id="op" required placeholder="Ex. assurance-vie, gestion pilotée"></label><label>Montant (€)<input id="om" type="number" min="0" required></label>
+   <label class="w">Pourquoi ce produit est adapté au client<textarea id="oj" style="min-height:80px"></textarea></label><div class="w"><button class="p">Enregistrer l'opération</button></div></form></div>`;
+ $('#opf').onsubmit=e=>{e.preventDefault();
+  c.ops.push({id:uid(),date:$('#od').value,produit:$('#op').value,montant:Number($('#om').value),justif:$('#oj').value});
+  log(`Dossier ${cname(c)} : opération ajoutée (${$('#op').value})`);toast("Opération enregistrée. Pensez à générer la déclaration d'adéquation.");vClient(id)};
+}
+const F=[
+ ['civ','Civilité','select',['M.','Mme']],['prenom','Prénom'],['nom','Nom'],['naissance','Date de naissance','date'],
+ ['email','E-mail','email'],['tel','Téléphone'],['adresse','Adresse','text','w'],['profession','Profession'],
+ ['situation','Situation familiale','select',['Célibataire','Marié(e)','Pacsé(e)','Concubinage','Divorcé(e)','Veuf(ve)']],
+ ['enfants','Enfants à charge','number'],['revenus','Revenus annuels (€)','number'],['patrimoine','Patrimoine net estimé (€)','number'],
+ ['objectifs','Objectifs patrimoniaux','textarea','w'],['conseiller','Conseiller','select',CONS.map(u=>[u.id,u.nom])],['cniExp',"Fin de validité de la pièce d'identité",'date']];
+const FL=[['montant','Montant envisagé (€)','number'],['origine','Origine des fonds']];
+const FE=[['esgPref','Le client a-t-il des préférences de durabilité ?','select',['Oui','Non','Ne se prononce pas']],['taxo','Part minimale taxonomie (%)','number'],['sfdr','Part minimale durable SFDR (%)','number'],['pai','Prise en compte des incidences négatives (PAI)','select',['Oui','Non']]];
+function field([k,l,t='text',o],c){
+ const v=c[k]??'',w=o==='w'?' class="w"':'';
+ if(t==='select')return`<label${w}>${l}<select id="f_${k}">${o.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab)}</option>`}).join('')}</select></label>`;
+ if(t==='textarea')return`<label class="w">${l}<textarea id="f_${k}" style="min-height:80px">${esc(v)}</textarea></label>`;
+ return`<label${w}>${l}<input id="f_${k}" type="${t}" value="${esc(v)}" ${['prenom','nom'].includes(k)?'required':''}></label>`;
+}
+function vForm(id){
+ const ex=id?getC(id):null;
+ const c=ex||mk({id:'',prenom:'',nom:'',email:'',conseiller:CONS.some(u=>u.id===S.me)?S.me:'u1',rep:[],montant:'',docs:{},origine:'',esgPref:'Ne se prononce pas'});
+ main.innerHTML=`<p><a href="${ex?'#client-'+ex.id:'#clients'}">${ex?'Retour au dossier':'Clients'}</a></p><h1>${ex?'Modifier '+esc(cname(ex)):"Nouveau client : recueil d'informations"}</h1>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;margin-top:16px">
+ <form id="cf" style="grid-column:span 2;min-width:min(100%,320px)">
+  <fieldset><legend>Identité et situation</legend><div class="fields">${F.map(f=>field(f,c)).join('')}</div></fieldset>
+  <fieldset><legend>Profil investisseur</legend>${QS.map((q,i)=>`<div class="q"><p>${q.q}</p><div class="opts">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${c.rep?.[i]==j?'checked':''}>${o}</label>`).join('')}</div></div>`).join('')}
+   <p class="note">Barème indicatif : à remplacer par la grille validée par votre cabinet.</p></fieldset>
+  <fieldset><legend>Préférences de durabilité</legend><div class="fields">${FE.map(f=>field(f,c)).join('')}</div></fieldset>
+  <fieldset><legend>Lutte anti-blanchiment (LCB-FT)</legend><div class="fields">${FL.map(f=>field(f,c)).join('')}</div>
+   <label class="chk"><input type="checkbox" id="f_ppe" ${c.ppe?'checked':''}>Personne politiquement exposée (ou proche)</label>
+   <label class="chk"><input type="checkbox" id="f_paysRisque" ${c.paysRisque?'checked':''}>Lien avec un pays à risque (résidence, fonds, nationalité)</label>
+   <label class="chk"><input type="checkbox" id="f_profRisque" ${c.profRisque?'checked':''}>Activité professionnelle à risque (espèces, secteur sensible)</label></fieldset>
+  <div class="row"><button class="p">${ex?'Enregistrer':'Créer le dossier'}</button><a href="${ex?'#client-'+ex.id:'#tableau'}">Annuler</a></div>
+ </form>
+ <aside class="panel sum" id="sum"></aside></div>`;
+ const read=()=>{const o={};for(const[k,,t]of[...F,...FL,...FE])o[k]=t==='number'?Number($('#f_'+k).value||0):$('#f_'+k).value;
+  for(const k of['ppe','paysRisque','profRisque'])o[k]=$('#f_'+k).checked;
+  o.rep=QS.map((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?Number(r.value):-1});return o};
+ const sum=()=>{const t={...c,...read()},p=profil(t),l=lcb(t),miss=DOCS.filter(d=>(!d.cond||d.cond({...t,ops:c.ops}))&&!c.docs[d.k]);
+  $('#sum').innerHTML=`<h3>Résultat en direct</h3><p>Profil : <span class="chip c-${p.k}">${p.label}</span>${p.s!=null?` <span class="note">score ${p.s}/18, indicateur de risque ${p.sri}</span>`:` <span class="note">${t.rep.filter(v=>v>=0).length}/${QS.length} réponses</span>`}</p>
+  <p>Vigilance LCB-FT : <span class="chip c-${l.k}">${l.niv}</span>${l.r.length?`<br><span class="note">${esc(l.r.join(', '))}</span>`:''}</p>
+  ${l.niv==='Élevé'?`<p class="note">Vigilance renforcée : justificatif d'origine des fonds exigé, KYC revu tous les ${P().kycEleve} mois, validation par la conformité.</p>`:''}
+  <h3 style="margin-top:16px">Pièces à réunir</h3><p class="note" style="margin:0">${miss.map(d=>esc(d.l)).join('<br>')||'Toutes les pièces sont au dossier.'}</p>`};
+ $('#cf').oninput=sum;$('#cf').onchange=sum;sum();
+ $('#cf').onsubmit=e=>{e.preventDefault();const o=read();
+  if(ex){Object.assign(ex,o);log(`Dossier ${cname(ex)} : fiche modifiée`);save();location.hash='client-'+ex.id}
+  else{const n=mk({...o,id:'c'+uid(),docs:{}});S.clients.push(n);log(`Dossier ${cname(n)} : création`);save();location.hash='client-'+n.id}};
+}
+function vChat(){
+ const chans=[{id:'general',l:'Général'},{id:'conformite',l:'Conformité'},
+  ...[...new Set(S.msgs.filter(m=>m.ch.startsWith('client:')).map(m=>m.ch).concat(S.ui.ch.startsWith('client:')?[S.ui.ch]:[]))].map(ch=>{const c=getC(ch.slice(7));return c?{id:ch,l:'Dossier '+cname(c)}:null}).filter(Boolean)];
+ if(!chans.some(c=>c.id===S.ui.ch))S.ui.ch='general';
+ const cur=chans.find(c=>c.id===S.ui.ch),ms=S.msgs.filter(m=>m.ch===S.ui.ch);
+ main.innerHTML=`<h1>Messagerie</h1><p class="note">Dans la maquette, les messages restent dans ce navigateur. La vraie version les partage en temps réel entre les 8 comptes.</p>
+ <div class="chat"><div class="chans">${chans.map(c=>`<button data-act="ch" data-v="${esc(c.id)}" class="${c.id===S.ui.ch?'on':''}"># ${esc(c.l)}</button>`).join('')}</div>
+ <div class="msgs"><div class="list" id="ml"><h3>${esc(cur.l)}</h3>${ms.map(m=>`<div class="m ${m.u===S.me?'me':''}"><span class="av">${ini(uname(m.u))}</span><b>${esc(uname(m.u))}</b><time>${hm(m.t)}</time><p>${esc(m.x)}</p></div>`).join('')||'<p class="note">Pas encore de message.</p>'}</div>
+ <form class="send" id="sf"><input id="sx" placeholder="Écrire un message…" autocomplete="off" aria-label="Message"><button class="p">Envoyer</button></form></div></div>`;
+ const l=$('#ml');l.scrollTop=l.scrollHeight;
+ $('#sf').onsubmit=e=>{e.preventDefault();const x=$('#sx').value.trim();if(!x)return;S.msgs.push({id:uid(),ch:S.ui.ch,u:S.me,t:Date.now(),x});save();vChat();$('#sx').focus()};
+}
+function vJournal(){
+ main.innerHTML=`<h1>Journal d'activité</h1><p class="note">Chaque action est horodatée et attribuée : utile en cas de contrôle. Dans la vraie version ce journal n'est pas modifiable.</p>
+ <input id="jq" placeholder="Filtrer…" style="margin:12px 0;max-width:420px"><div id="jl"></div>`;
+ const d=()=>{const q=$('#jq').value.toLowerCase();$('#jl').innerHTML=`<table class="stack"><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th></tr></thead><tbody>${[...S.log].reverse().filter(e=>!q||(e.x+uname(e.u)).toLowerCase().includes(q)).map(e=>`<tr><td>${hm(e.t)}</td><td>${esc(uname(e.u))}</td><td>${esc(e.x)}</td></tr>`).join('')}</tbody></table>`};
+ $('#jq').oninput=d;d();
+}
+function vParams(){
+ const p=P();
+ const PF=[['cabinet','Nom du cabinet'],['adresse','Adresse'],['orias','N° ORIAS'],['association','Association CIF'],['mediateur','Médiateur'],['rcp','Assurance RCP'],['honoraires','Rémunération (texte des documents)','textarea'],['mission','Objet de la mission (texte par défaut)','textarea']];
+ const PR=[['kycStd','Actualisation du KYC, vigilance normale (mois)'],['kycEleve','Actualisation du KYC, vigilance renforcée (mois)'],['cniJours',"Alerte avant expiration de la pièce d'identité (jours)"],['seuilFonds',"Seuil exigeant un justificatif d'origine des fonds (€)"]];
+ main.innerHTML=`<h1>Paramètres</h1><p class="note">Les règles et modèles ci-dessous sont des exemples : ils doivent être validés par votre responsable conformité.</p>
+ <form id="pf">
+ <fieldset><legend>Cabinet</legend><div class="fields">${PF.map(([k,l,t])=>t==='textarea'?`<label class="w">${l}<textarea id="p_${k}" style="min-height:70px">${esc(p[k])}</textarea></label>`:`<label>${l}<input id="p_${k}" value="${esc(p[k])}"></label>`).join('')}</div></fieldset>
+ <fieldset><legend>Règles de contrôle</legend><div class="fields">${PR.map(([k,l])=>`<label>${l}<input type="number" id="p_${k}" value="${esc(p[k])}"></label>`).join('')}</div></fieldset>
+ <fieldset><legend>Modèles de documents</legend><p class="note">Champs disponibles : ${Object.keys(ctx(S.clients[0]||mk({rep:[],docs:{}}))).map(k=>`{{${k}}}`).join(' ')}</p>
+  ${Object.keys(TPL).map(k=>`<label style="margin-top:14px">${TNAME[k]}<textarea id="t_${k}" style="min-height:220px">${esc(p.tpl[k]??TPL[k])}</textarea></label>`).join('')}</fieldset>
+ <button class="p">Enregistrer les paramètres</button></form>
+ <fieldset style="margin-top:28px"><legend>Données</legend>
+  <p class="note">Exporter pour sauvegarder ou passer les données à un collègue ; importer pour les recharger.</p>
+  <div class="row"><button type="button" data-act="exp">Exporter (copier)</button><button type="button" data-act="dl">Télécharger le fichier</button><button type="button" data-act="imp">Importer</button><button type="button" class="d" data-act="reset">Réinitialiser la démo</button></div>
+  <textarea id="io" class="hide" style="margin-top:12px" placeholder="Collez ici le contenu exporté puis cliquez de nouveau sur Importer"></textarea></fieldset>`;
+ $('#pf').onsubmit=e=>{e.preventDefault();
+  for(const[k]of PF)p[k]=$('#p_'+k).value;for(const[k]of PR)p[k]=Number($('#p_'+k).value)||0;
+  for(const k of Object.keys(TPL))p.tpl[k]=$('#t_'+k).value;log('Paramètres modifiés');toast('Paramètres enregistrés')};
+}
+
+/* ---------- documents ---------- */
+let curDoc=null;
+function openDoc(id,t){
+ const c=getC(id);if(!c)return;curDoc={id,t};
+ $('#dt').textContent=`${TNAME[t]} · ${cname(c)}`;
+ const miss=t==='adequation'&&!c.ops.length?'<p class="chip c-a">Aucune opération enregistrée : ajoutez-la dans le dossier pour pré-remplir la recommandation.</p>':'';
+ $('#dbody').innerHTML=`${miss}<label>Texte pré-rempli, modifiable avant impression<textarea id="doctext">${esc(fill(P().tpl[t]??TPL[t],ctx(c)))}</textarea></label>`;
+ $('#dfoot').innerHTML=`<button class="p" data-act="copy">Copier le texte</button><button data-act="print">Imprimer / PDF</button>${DOC_OF[t]?`<button data-act="mark">Marquer comme signé aujourd'hui</button>`:''}<span class="note">Modèle d'exemple non validé juridiquement.</span>`;
+ $('#dlg').showModal();
+}
+
+/* ---------- actions ---------- */
+async function copy(x){try{await navigator.clipboard.writeText(x);toast('Copié')}catch(e){toast('Copie refusée : sélectionnez le texte manuellement')}}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,id=b.dataset.id,c=id&&getC(id);
+ if(a==='open')location.hash='client-'+id;
+ else if(a==='mine'){S.ui.mine=b.dataset.v==='1';save();vTableau()}
+ else if(a==='gen')openDoc(id,b.dataset.t);
+ else if(a==='edit')location.hash='modifier-'+id;
+ else if(a==='thread'){S.ui.ch='client:'+id;save();location.hash='messagerie'}
+ else if(a==='ch'){S.ui.ch=b.dataset.v;save();vChat()}
+ else if(a==='today'){c.docs[b.dataset.k]=today();log(`Dossier ${cname(c)} : ${DOCS.find(d=>d.k===b.dataset.k).l} reçu`);vClient(id)}
+ else if(a==='close')$('#dlg').close();
+ else if(a==='copy')copy($('#doctext').value);
+ else if(a==='print'){const z=$('#printzone');z.textContent=$('#doctext').value;$('#dlg').close();try{window.print()}catch(err){}setTimeout(()=>{z.textContent=''},1000);toast("Si rien ne s'ouvre, l'impression est bloquée ici : ouvrez le fichier HTML dans votre navigateur.")}
+ else if(a==='mark'){const cl=getC(curDoc.id),k=DOC_OF[curDoc.t];cl.docs[k]=today();log(`Dossier ${cname(cl)} : ${TNAME[curDoc.t]} signé(e)`);$('#dlg').close();toast('Pièce enregistrée');route()}
+ else if(a==='exp')copy(JSON.stringify(S));
+ else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=`conformite-${today()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('Téléchargement bloqué : utilisez Exporter (copier)')}}
+ else if(a==='imp'){const t=$('#io');if(t.classList.contains('hide')){t.classList.remove('hide');t.focus();return}
+  try{const d=JSON.parse(t.value);if(!d.clients)throw 0;const me=S.me;S=d;S.me=me;S.ui=S.ui||{mine:false,ch:'general'};log('Import de données');toast('Données importées');route()}catch(err){toast('Contenu invalide')}}
+ else if(a==='reset'){if(b.dataset.ok){const me=S.me;S=seed();S.me=me;save();toast('Démo réinitialisée');route()}else{b.dataset.ok=1;b.textContent='Confirmer la réinitialisation'}}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,a=t.dataset?.act;if(!a)return;const c=getC(t.dataset.id);if(!c)return;
+ if(a==='docdate'){c.docs[t.dataset.k]=t.value;log(`Dossier ${cname(c)} : ${DOCS.find(d=>d.k===t.dataset.k).l} ${t.value?'daté du '+fr(t.value):'retiré'}`);vClient(c.id)}
+ if(a==='rapport'){c.rapport=t.value;log(`Dossier ${cname(c)} : rapport annuel ${t.value?'envoyé le '+fr(t.value):'retiré'}`);vClient(c.id)}
+});
+
+/* ---------- navigation ---------- */
+function route(){
+ const h=location.hash.slice(1)||'tableau';
+ const top=h.startsWith('client-')||h.startsWith('modifier-')?'clients':h;
+ for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+top);
+ if(h.startsWith('client-'))vClient(h.slice(7));
+ else if(h.startsWith('modifier-'))vForm(h.slice(9));
+ else({tableau:vTableau,clients:vClients,nouveau:()=>vForm(),messagerie:vChat,journal:vJournal,parametres:vParams}[h]||vTableau)();
+ window.scrollTo(0,0);
+}
+function login(){
+ $('#team').innerHTML=TEAM.map(u=>`<button type="button" data-u="${u.id}"><span class="av">${ini(u.nom)}</span>${esc(u.nom)}<small>${esc(u.role)}</small></button>`).join('');
+ $('#login').classList.remove('hide');$('#app').classList.add('hide');
+}
+$('#team').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;S.me=b.dataset.u;log('Connexion');start()};
+$('#who').onclick=()=>{S.me=null;save();login()};
+function start(){
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');
+ $('#who').textContent=`${uname(S.me)} · changer`;$('#brand').textContent=P().cabinet;route();
+}
+window.addEventListener('hashchange',route);
+S.me?start():login();
+}
+</script>
+</body>
+</html>

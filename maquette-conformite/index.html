@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace conformité cabinet</title>
-<meta name="claude:search" content="Maquette d'un espace interne de conformité pour un cabinet de gestion de patrimoine, remplie de clients fictifs. On y suit les pièces réglementaires de chaque dossier, les alertes (pièce d'identité expirée, KYC à actualiser, déclaration d'adéquation manquante), on génère des documents pré-remplis et on échange dans une messagerie d'équipe. Interface claire blanche avec accents rouge carmin et bleu de Prusse, façon tableau de bord de suivi de dossiers.">
+<meta name="claude:search" content="Maquette d'un espace interne de conformité pour un cabinet de gestion de patrimoine, remplie de clients fictifs. On y suit les pièces réglementaires de chaque dossier, les alertes (pièce d'identité expirée, KYC à actualiser, déclaration d'adéquation manquante), on génère des documents pré-remplis et des fiches ou annexes à partir de quelques cases (nom, prénom, date de naissance, numéro de contrat, date) et on échange dans une messagerie d'équipe. Interface claire blanche avec accents rouge carmin et bleu de Prusse, façon tableau de bord de suivi de dossiers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -119,7 +119,10 @@ dialog::backdrop{background:rgba(10,15,25,.5)}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
 #printzone{display:none}
-@media print{body>*:not(#printzone){display:none!important}#printzone{display:block;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;color:#000}}
+.fl{display:grid;gap:8px}.fl label.chk{border:1px solid var(--line);border-radius:8px;padding:6px 12px;justify-content:space-between}
+.fl label.chk span{flex:1}
+.prev{white-space:pre-wrap;font:15px/1.55 Georgia,serif;border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 16px;background:var(--bg)}
+@media print{body>*:not(#printzone){display:none!important}#printzone{display:block;white-space:pre-wrap;font:12pt/1.5 Georgia,serif;color:#000}#printzone>div{break-after:page}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -142,6 +145,7 @@ dialog::backdrop{background:rgba(10,15,25,.5)}
       <a href="#nouveau">Nouveau client</a>
       <a href="#messagerie">Messagerie</a>
       <a href="#journal">Journal</a>
+      <a href="#fiches">Fiches</a>
       <a href="#parametres">Paramètres</a>
     </nav>
     <button id="who" type="button"></button>
@@ -296,6 +300,28 @@ const PARAMS={cabinet:'Cabinet Exemple Patrimoine',adresse:'12 rue de l\'Exemple
  honoraires:'[Honoraires de conseil et/ou rétrocessions : préciser les montants ou taux.]',
  mission:"Conseil en gestion de patrimoine : analyse de la situation, préconisations d'investissement et suivi annuel.",
  kycStd:24,kycEleve:12,cniJours:60,seuilFonds:150000,tpl:{...TPL}};
+const FICHES=[
+ {id:'f1',nom:'Fiche de souscription (exemple)',txt:`FICHE DE SOUSCRIPTION
+
+Nom : {{nom}}
+Prénom : {{prenom}}
+Date de naissance : {{naissance}}
+N° de contrat : {{contrat}}
+
+[Remplacez ce texte par celui de votre vraie fiche.]
+
+Fait le {{date}}
+
+Signature du client :`},
+ {id:'f2',nom:'Annexe (exemple)',txt:`ANNEXE AU CONTRAT N° {{contrat}}
+
+Souscripteur : {{prenom}} {{nom}}, né(e) le {{naissance}}
+
+[Remplacez ce texte par celui de votre vraie annexe.]
+
+Date : {{date}}
+
+Signature :`}];
 
 const DALL=b=>({der:b,lm:b,recueil:b,profil:b,esg:b,cni:b,domicile:b});
 const mk=o=>({civ:'M.',situation:'Marié(e)',enfants:0,ppe:false,paysRisque:false,profRisque:false,origine:'Épargne salariale et revenus',esgPref:'Non',taxo:0,sfdr:0,pai:'Non',ops:[],rapport:'',adresse:'',tel:'06 00 00 00 00',...o,docs:{...o.docs}});
@@ -328,6 +354,8 @@ const KEY='conformite-maquette-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.clients)S=seed();
+if(!S.params.fiches)S.params.fiches=JSON.parse(JSON.stringify(FICHES));
+if(!S.fx)S.fx={nom:'',prenom:'',naissance:'',contrat:'',date:'',sel:[]};
 const P=()=>S.params;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const log=x=>{S.log.push({t:Date.now(),u:S.me,x});save()};
@@ -479,13 +507,13 @@ function vClient(id){
   <tr><td>Rapport annuel (dernier envoi)</td><td>${c.ops.length?(c.rapport&&days(addM(c.rapport,12))>=0?'<span class="chip c-o">À jour</span>':'<span class="chip c-a">À envoyer</span>'):'<span class="chip c-m">Sans objet</span>'}</td><td><input type="date" data-act="rapport" data-id="${c.id}" value="${esc(c.rapport||'')}" aria-label="Date du rapport annuel"></td><td></td></tr>
   </tbody></table></div>
  <div class="box" style="margin-top:22px"><h2>Opérations</h2>
-  <table class="stack"><thead><tr><th>Date</th><th>Produit</th><th>Montant</th><th>Justification de l'adéquation</th></tr></thead><tbody>
-  ${[...c.ops].sort((a,b)=>a.date<b.date?1:-1).map(o=>`<tr><td>${fr(o.date)}</td><td>${esc(o.produit)}</td><td>${eur(o.montant)}</td><td>${esc(o.justif)||'<span class="chip c-r">À rédiger</span>'}</td></tr>`).join('')||'<tr><td colspan="4">Aucune opération.</td></tr>'}</tbody></table>
+  <table class="stack"><thead><tr><th>Date</th><th>Produit</th><th>Montant</th><th>N° de contrat</th><th>Justification de l'adéquation</th></tr></thead><tbody>
+  ${[...c.ops].sort((a,b)=>a.date<b.date?1:-1).map(o=>`<tr><td>${fr(o.date)}</td><td>${esc(o.produit)}</td><td>${eur(o.montant)}</td><td>${esc(o.contrat||'—')}</td><td>${esc(o.justif)||'<span class="chip c-r">À rédiger</span>'}</td></tr>`).join('')||'<tr><td colspan="5">Aucune opération.</td></tr>'}</tbody></table>
   <h3 style="margin-top:18px">Ajouter une opération</h3>
-  <form id="opf" class="fields"><label>Date<input type="date" id="od" value="${today()}" required></label><label>Produit<input id="op" required placeholder="Ex. assurance-vie, gestion pilotée"></label><label>Montant (€)<input id="om" type="number" min="0" required></label>
+  <form id="opf" class="fields"><label>Date<input type="date" id="od" value="${today()}" required></label><label>Produit<input id="op" required placeholder="Ex. assurance-vie, gestion pilotée"></label><label>Montant (€)<input id="om" type="number" min="0" required></label><label>N° de contrat<input id="oc"></label>
    <label class="w">Pourquoi ce produit est adapté au client<textarea id="oj" style="min-height:80px"></textarea></label><div class="w"><button class="p">Enregistrer l'opération</button></div></form></div>`;
  $('#opf').onsubmit=e=>{e.preventDefault();
-  c.ops.push({id:uid(),date:$('#od').value,produit:$('#op').value,montant:Number($('#om').value),justif:$('#oj').value});
+  c.ops.push({id:uid(),date:$('#od').value,produit:$('#op').value,montant:Number($('#om').value),contrat:$('#oc').value,justif:$('#oj').value});
   log(`Dossier ${cname(c)} : opération ajoutée (${$('#op').value})`);toast("Opération enregistrée. Pensez à générer la déclaration d'adéquation.");vClient(id)};
 }
 const F=[
@@ -581,6 +609,50 @@ function csv(){
  return '\ufeff'+[H,...L].map(r=>r.map(q).join(';')).join('\r\n');
 }
 
+/* ---------- fiches et annexes ---------- */
+const FX=[['nom','Nom'],['prenom','Prénom'],['naissance','Date de naissance','date'],['contrat','N° de contrat'],['date','Date','date']];
+function fxVals(){const x=S.fx;return{nom:(x.nom||'').toUpperCase(),prenom:x.prenom||'',naissance:fr(x.naissance),contrat:x.contrat||'',date:fr(x.date||today())}}
+function vFiches(){
+ const x=S.fx,fs=P().fiches;
+ if(!x.sel.length&&fs.length)x.sel=fs.map(f=>f.id);
+ main.innerHTML=`<h1>Fiches et annexes</h1><p class="note">Remplissez les cases une seule fois : toutes les fiches cochées sont générées avec ces informations.</p>
+ <div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="box"><h2>Informations</h2>
+   <label>Reprendre un client existant (facultatif)<select id="x_cli"><option value="">Choisir…</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.nom+' '+c.prenom)}</option>`).join('')}</select></label>
+   <div class="fields" style="margin-top:14px">${FX.map(([k,l,t])=>`<label>${l}<input id="x_${k}" type="${t||'text'}" value="${esc(x[k]||(k==='date'?today():''))}"></label>`).join('')}</div>
+   <div class="row" style="margin-top:16px"><button class="p" type="button" data-act="fxgen">Générer les fiches</button><button type="button" data-act="fxclear">Vider les cases</button></div></div>
+  <div class="box"><h2>Fiches à générer</h2>
+   <div class="fl">${fs.map(f=>`<label class="chk"><input type="checkbox" data-fx="${f.id}" ${x.sel.includes(f.id)?'checked':''}><span>${esc(f.nom)}</span><button type="button" class="s" data-act="fxedit" data-id="${f.id}">Modifier</button></label>`).join('')||'<p class="note">Aucune fiche.</p>'}</div>
+   <button type="button" style="margin-top:12px" data-act="fxnew">Ajouter une fiche</button>
+   <p class="note">Dans le texte d'une fiche, écrivez {{nom}}, {{prenom}}, {{naissance}}, {{contrat}} ou {{date}} là où l'information doit apparaître.</p></div></div>
+ <div id="fxout" style="margin-top:24px"></div>`;
+ const keep=()=>{for(const[k]of FX)x[k]=$('#x_'+k).value;save()};
+ for(const[k]of FX)$('#x_'+k).oninput=keep;
+ $('#x_cli').onchange=e=>{const c=getC(e.target.value);if(!c)return;x.nom=c.nom;x.prenom=c.prenom;x.naissance=c.naissance||'';
+  const op=[...c.ops].sort((a,b)=>a.date<b.date?-1:1).at(-1);if(op?.contrat)x.contrat=op.contrat;save();vFiches()};
+ for(const b of document.querySelectorAll('[data-fx]'))b.onchange=()=>{x.sel=[...document.querySelectorAll('[data-fx]:checked')].map(i=>i.dataset.fx);save()};
+}
+function fxGen(){
+ const v=fxVals(),fs=P().fiches.filter(f=>S.fx.sel.includes(f.id));
+ const miss=FX.filter(([k])=>k!=='date'&&!S.fx[k]).map(([,l])=>l);
+ if(!fs.length){toast('Cochez au moins une fiche');return}
+ $('#fxout').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${fs.length} fiche${fs.length>1?'s':''} prête${fs.length>1?'s':''}</h2>
+  <div class="row"><button class="p" type="button" data-act="fxprint">Tout imprimer / PDF</button><button type="button" data-act="fxcopy">Tout copier</button></div></div>
+  ${miss.length?`<p class="chip c-a" style="margin-top:10px">Cases vides : ${esc(miss.join(', '))}</p>`:''}
+  <div style="margin-top:14px">${fs.map(f=>`<h3>${esc(f.nom)}</h3><div class="prev">${esc(fill(f.txt,v))}</div>`).join('')}</div>`;
+ log(`Fiches générées pour ${v.prenom} ${v.nom} (${fs.map(f=>f.nom).join(', ')})`);
+ $('#fxout').scrollIntoView({behavior:'smooth'});
+}
+function fxEdit(id){
+ const f=P().fiches.find(f=>f.id===id)||{id:'',nom:'',txt:''};
+ $('#dt').textContent=id?'Modifier la fiche':'Nouvelle fiche';
+ $('#dbody').innerHTML=`<label>Nom de la fiche<input id="fe_n" value="${esc(f.nom)}"></label><label style="margin-top:12px">Texte (avec {{nom}}, {{prenom}}, {{naissance}}, {{contrat}}, {{date}})<textarea id="fe_t" style="min-height:340px">${esc(f.txt)}</textarea></label>`;
+ $('#dfoot').innerHTML=`<button class="p" data-act="fxsave" data-id="${esc(id)}">Enregistrer</button>${id?`<button class="d" data-act="fxdel" data-id="${esc(id)}">Supprimer</button>`:''}`;
+ $('#dlg').showModal();
+}
+function printAll(texts){const z=$('#printzone');z.innerHTML='';for(const t of texts){const d=document.createElement('div');d.textContent=t;z.append(d)}
+ try{window.print()}catch(err){}setTimeout(()=>{z.innerHTML=''},1000);toast("Si rien ne s'ouvre, l'impression est bloquée ici : ouvrez le fichier HTML dans votre navigateur.")}
+
 /* ---------- documents ---------- */
 let curDoc=null;
 function openDoc(id,t){
@@ -609,6 +681,13 @@ document.addEventListener('click',async e=>{
  else if(a==='print'){const z=$('#printzone');z.textContent=$('#doctext').value;$('#dlg').close();try{window.print()}catch(err){}setTimeout(()=>{z.textContent=''},1000);toast("Si rien ne s'ouvre, l'impression est bloquée ici : ouvrez le fichier HTML dans votre navigateur.")}
  else if(a==='mark'){const cl=getC(curDoc.id),k=DOC_OF[curDoc.t];cl.docs[k]=today();log(`Dossier ${cname(cl)} : ${TNAME[curDoc.t]} signé(e)`);$('#dlg').close();toast('Pièce enregistrée');route()}
  else if(a==='exp')copy(JSON.stringify(S));
+ else if(a==='fxgen')fxGen();
+ else if(a==='fxclear'){S.fx={nom:'',prenom:'',naissance:'',contrat:'',date:today(),sel:S.fx.sel};save();vFiches()}
+ else if(a==='fxprint'||a==='fxcopy'){const v=fxVals(),t=P().fiches.filter(f=>S.fx.sel.includes(f.id)).map(f=>fill(f.txt,v));a==='fxprint'?printAll(t):copy(t.join('\n\n----------\n\n'))}
+ else if(a==='fxedit'){e.preventDefault();fxEdit(id)}
+ else if(a==='fxnew')fxEdit('')
+ else if(a==='fxsave'){const n=$('#fe_n').value.trim()||'Fiche sans nom',t=$('#fe_t').value,fs=P().fiches,f=fs.find(f=>f.id===id);if(f){f.nom=n;f.txt=t}else{const nid='f'+uid();fs.push({id:nid,nom:n,txt:t});S.fx.sel.push(nid)}log(`Fiche « ${n} » enregistrée`);$('#dlg').close();vFiches()}
+ else if(a==='fxdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer la suppression';return}const fs=P().fiches,i=fs.findIndex(f=>f.id===id);if(i>=0){log(`Fiche « ${fs[i].nom} » supprimée`);fs.splice(i,1)}S.fx.sel=S.fx.sel.filter(x=>x!==id);save();$('#dlg').close();vFiches()}
  else if(a==='csv'){const t=csv();try{const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`clients-${today()}.csv`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);log(`Export Excel de ${(curRows||S.clients).length} clients`);toast("Fichier téléchargé. Si rien ne se passe, ouvrez le fichier HTML dans votre navigateur.")}catch(err){copy(t)}}
  else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=`conformite-${today()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('Téléchargement bloqué : utilisez Exporter (copier)')}}
  else if(a==='imp'){const t=$('#io');if(t.classList.contains('hide')){t.classList.remove('hide');t.focus();return}
@@ -628,7 +707,7 @@ function route(){
  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+top);
  if(h.startsWith('client-'))vClient(h.slice(7));
  else if(h.startsWith('modifier-'))vForm(h.slice(9));
- else({tableau:vTableau,clients:vClients,nouveau:()=>vForm(),messagerie:vChat,journal:vJournal,parametres:vParams}[h]||vTableau)();
+ else({tableau:vTableau,clients:vClients,nouveau:()=>vForm(),messagerie:vChat,journal:vJournal,parametres:vParams,fiches:vFiches}[h]||vTableau)();
  window.scrollTo(0,0);
 }
 function login(){

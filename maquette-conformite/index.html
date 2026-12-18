@@ -434,7 +434,7 @@ function upcoming(){
 }
 function vClients(){
  const f=S.ui.f||{q:'',cons:'',st:''};
- main.innerHTML=`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Clients</h1><a href="#nouveau"><button class="p" type="button">Nouveau client</button></a></div>
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Clients</h1><div class="row"><button type="button" data-act="csv">Exporter en Excel</button><a href="#nouveau"><button class="p" type="button">Nouveau client</button></a></div></div>
  <div class="tools"><input id="fq" placeholder="Rechercher un nom, une ville, un produit…" value="${esc(f.q)}">
   <select id="fc"><option value="">Tous les conseillers</option>${CONS.map(u=>`<option value="${u.id}" ${f.cons===u.id?'selected':''}>${esc(u.nom)}</option>`).join('')}</select>
   <select id="fs"><option value="">Tous les statuts</option>${['Bloquant','À surveiller','À jour'].map(s=>`<option ${f.st===s?'selected':''}>${s}</option>`).join('')}</select></div>
@@ -443,6 +443,7 @@ function vClients(){
   const q=f.q.toLowerCase();
   const rows=S.clients.filter(c=>(!f.cons||c.conseiller===f.cons)&&(!f.st||statut(c)===f.st)&&(!q||JSON.stringify([c.prenom,c.nom,c.adresse,c.profession,c.ops.map(o=>o.produit)]).toLowerCase().includes(q)))
    .sort((a,b)=>score(a)-score(b));
+  curRows=rows;
   $('#ctab').innerHTML=`<table class="stack"><thead><tr><th>Client</th><th>Conseiller</th><th>Profil</th><th>LCB-FT</th><th>Statut</th><th>Conformité</th></tr></thead><tbody>
   ${rows.map(c=>{const p=profil(c),l=lcb(c),s=statut(c);return`<tr class="cl" data-act="open" data-id="${c.id}"><td><b>${esc(cname(c))}</b></td><td>${esc(uname(c.conseiller))}</td><td><span class="chip c-${p.k}">${p.label}</span></td><td><span class="chip c-${l.k}">${l.niv}</span></td><td><span class="chip c-${SK[s]}">${s}</span></td><td>${meter(score(c))}</td></tr>`}).join('')||'<tr><td colspan="6">Aucun client ne correspond.</td></tr>'}</tbody></table>`;
  };
@@ -569,6 +570,17 @@ function vParams(){
   for(const k of Object.keys(TPL))p.tpl[k]=$('#t_'+k).value;log('Paramètres modifiés');toast('Paramètres enregistrés')};
 }
 
+/* ---------- export Excel ---------- */
+let curRows=null;
+function csv(){
+ const rows=curRows||S.clients;
+ const H=['Civilité','Prénom','Nom','Naissance','E-mail','Téléphone','Adresse','Profession','Situation','Enfants','Revenus','Patrimoine','Conseiller','Profil','Vigilance LCB-FT','Statut','Conformité %','Points à traiter',...DOCS.map(d=>d.l),'Fin validité identité','Dernier rapport annuel','Nb opérations'];
+ const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const L=rows.map(c=>[c.civ,c.prenom,c.nom,fr(c.naissance),c.email,c.tel,c.adresse,c.profession,c.situation,c.enfants,c.revenus,c.patrimoine,uname(c.conseiller),profil(c).label,lcb(c).niv,statut(c),score(c),issues(c).map(i=>i.x).join(' | '),
+  ...DOCS.map(d=>d.cond&&!d.cond(c)?'Sans objet':c.docs[d.k]?fr(c.docs[d.k]):'Manquant'),fr(c.cniExp),fr(c.rapport),c.ops.length]);
+ return '\ufeff'+[H,...L].map(r=>r.map(q).join(';')).join('\r\n');
+}
+
 /* ---------- documents ---------- */
 let curDoc=null;
 function openDoc(id,t){
@@ -597,6 +609,7 @@ document.addEventListener('click',async e=>{
  else if(a==='print'){const z=$('#printzone');z.textContent=$('#doctext').value;$('#dlg').close();try{window.print()}catch(err){}setTimeout(()=>{z.textContent=''},1000);toast("Si rien ne s'ouvre, l'impression est bloquée ici : ouvrez le fichier HTML dans votre navigateur.")}
  else if(a==='mark'){const cl=getC(curDoc.id),k=DOC_OF[curDoc.t];cl.docs[k]=today();log(`Dossier ${cname(cl)} : ${TNAME[curDoc.t]} signé(e)`);$('#dlg').close();toast('Pièce enregistrée');route()}
  else if(a==='exp')copy(JSON.stringify(S));
+ else if(a==='csv'){const t=csv();try{const u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download=`clients-${today()}.csv`;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);log(`Export Excel de ${(curRows||S.clients).length} clients`);toast("Fichier téléchargé. Si rien ne se passe, ouvrez le fichier HTML dans votre navigateur.")}catch(err){copy(t)}}
  else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=`conformite-${today()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('Téléchargement bloqué : utilisez Exporter (copier)')}}
  else if(a==='imp'){const t=$('#io');if(t.classList.contains('hide')){t.classList.remove('hide');t.focus();return}
   try{const d=JSON.parse(t.value);if(!d.clients)throw 0;const me=S.me;S=d;S.me=me;S.ui=S.ui||{mine:false,ch:'general'};log('Import de données');toast('Données importées');route()}catch(err){toast('Contenu invalide')}}
